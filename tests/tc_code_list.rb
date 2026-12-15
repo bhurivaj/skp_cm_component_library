@@ -32,6 +32,9 @@ class TestCodeList < Minitest::Test
   def test_base_name
     assert_equal 'VC-4203', L.base_name('VC-4203#2 ')
     assert_equal 'VC-4203', L.base_name(' VC-4203')
+    assert_equal 'VB-3019', L.base_name('VB-#19', 'VB3019') # DC multi-edit dropped the digits
+    assert_equal 'VB-3019', L.base_name('VB-3019#1', 'VB3019')
+    assert_equal 'เก้าอี้', L.base_name('เก้าอี้', 'x')
   end
 
   def test_file_name

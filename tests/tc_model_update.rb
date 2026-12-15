@@ -24,6 +24,10 @@ class TestModelUpdate < Minitest::Test
     assert_equal({ 'VC-4203' => ['VC-4203'], 'BM-4218' => ['BM-4218', 'BM-4218#1'] }, M.outdated(defs, INDEX))
   end
 
+  def test_outdated_finds_dc_multi_edit_rename
+    assert_equal({ 'VC-4203' => ['VC-#3'] }, M.outdated([['VC-#3', nil, 'VC4203']], INDEX))
+  end
+
   def test_outdated_empty_without_index
     assert_equal({}, M.outdated([['VC-4203', nil]], nil))
   end

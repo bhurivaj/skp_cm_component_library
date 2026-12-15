@@ -10,7 +10,7 @@ module SkpCm
 
       module_function
 
-      # defs: [[definition_name, version_attribute_or_nil]] => { code => [definition_names] }
+      # defs: [[definition_name, version_attribute_or_nil, dc_name_or_nil]] => { code => [definition_names] }
       # A definition with no label (copied from the Structure Set by hand) counts as old
       def outdated(defs, index)
         return {} unless index
@@ -18,16 +18,18 @@ module SkpCm
         latest = {}
         index['items'].each { |i| latest[i['code']] = i['version'] }
         result = Hash.new { |h, k| h[k] = [] }
-        defs.each do |name, version|
-          code = CodeList.base_name(name)
+        defs.each do |name, version, dc_name|
+          code = CodeList.base_name(name, dc_name)
           result[code] << name if latest.key?(code) && version != latest[code]
         end
         Hash[result]
       end
 
-      # [[name, version]] of the model's component definitions (SketchUp only)
+      # [[name, version, DC _name]] of the model's component definitions (SketchUp only)
       def definition_info(model)
-        model.definitions.reject { |d| d.group? || d.image? }.map { |d| [d.name, d.get_attribute(DICT, 'version')] }
+        model.definitions.reject { |d| d.group? || d.image? }.map do |d|
+          [d.name, d.get_attribute(DICT, 'version'), d.get_attribute('dynamic_attributes', '_name')]
+        end
       end
 
       def mark(definition, code, version)

@@ -33,9 +33,12 @@ module SkpCm
         { 'items' => items, 'categories' => items.values.map { |v| v['category'] }.uniq }
       end
 
-      # "VC-4203#2" => "VC-4203" (same rule as BoQ Counter)
-      def base_name(definition_name)
-        definition_name.split('#').first.to_s.strip
+      # "VC-4203#2" => "VC-4203" (same rule as BoQ Counter). Editing several DC instances at once renames
+      # "VB-3019" to "VB-#19" (DC drops the trailing digits); its _name "VB3019" still has them, so put them back
+      def base_name(definition_name, dc_name = nil)
+        base = definition_name.split('#').first.to_s.strip
+        dropped = dc_name.to_s[/\A#{Regexp.escape(base.gsub(/[^0-9A-Za-z]/, ''))}(\d+)\z/, 1]
+        dropped ? base + dropped : base
       end
 
       def file_name(code)
