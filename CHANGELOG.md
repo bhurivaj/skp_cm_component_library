@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.0] - 2026-12-19
+
+### Added
+- `Library.definition(code, model) { |definition, error| }` สำหรับ plugin อื่น (เช่น Scaffold Generator) — โหลด + mark component โดยไม่ห้อยติดเมาส์, ใช้ index ใน cache ได้แม้ไม่เคยเปิดหน้าต่าง Library
+
 ## [0.3.1] - 2026-12-15
 
 ### Fixed
