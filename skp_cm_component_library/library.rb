@@ -93,15 +93,35 @@ module SkpCm
           end
           return done.call(false, "ไม่พบ #{code} ในรายการ") unless item
 
+          fetch(model, item) { |d, error| done.call(d ? place_definition(model, d) : false, error) }
+        end
+
+        # For other plugins (e.g. Scaffold Generator): yields (definition, nil) or (nil, error_message) without
+        # placing it. A definition already in the model is used as is (อัปเดตในงาน updates it). Uses the cached
+        # index when this plugin's dialog was never opened. A second call while downloading is ignored (no yield)
+        def definition(code, model = active_model, &done)
+          existing = model.definitions[code]
+          return done.call(existing, nil) if existing
+
+          items = (index || cached_index || {})['items'] || []
+          item = items.find { |i| i['code'] == code }
+          return done.call(nil, "ไม่พบ #{code} ในรายการ — เปิด Component Library หนึ่งครั้งเพื่อโหลดรายการ") unless item
+
+          fetch(model, item) { |d, error| done.call(d || nil, error) }
+        end
+
+        # Loads + marks the item's definition (downloads it first if needed). Yields (definition, nil) or
+        # (false, error_message); no yield for a code that is still downloading
+        def fetch(model, item, &done)
+          code = item['code']
           @loading ||= {}
           return if @loading[code]
 
           path = file_path(cache_root, item)
-          return done.call(load_and_place(model, path, item), nil) if File.exist?(path)
+          return done.call(load_definition(model, path, item), nil) if File.exist?(path)
 
           @loading[code] = true
-          url = item_url(item)
-          download(url, path) do |ok, error|
+          download(item_url(item), path) do |ok, error|
             @loading.delete(code)
             begin
               if !ok
@@ -109,7 +129,7 @@ module SkpCm
               elsif !active_model.equal?(model) # user switched windows while downloading
                 done.call(false, "ดาวน์โหลด #{code} แล้ว — คลิกอีกครั้งเพื่อวาง")
               else
-                done.call(load_and_place(model, path, item), nil)
+                done.call(load_definition(model, path, item), nil)
               end
             rescue StandardError => e # runs later, outside the rescue below
               done.call(false, "วาง #{code} ไม่ได้: #{e.message}")
@@ -256,10 +276,10 @@ module SkpCm
           stale_dirs(root, fresh['items'].map { |i| i['version'] }).each { |dir| FileUtils.rm_rf(dir) }
         end
 
-        def load_and_place(model, path, item)
+        def load_definition(model, path, item)
           definition = model.definitions.load(path)
           ModelUpdate.mark(definition, item['code'], item['version'])
-          place_definition(model, definition)
+          definition
         end
 
         def place_definition(model, definition)
