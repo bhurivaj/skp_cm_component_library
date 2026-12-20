@@ -35,6 +35,9 @@ class TestCodeList < Minitest::Test
     assert_equal 0.0, L.number(' ฿-   ')
     assert_equal 0.0, L.number(nil)
     assert_equal 0.0, L.number('abc')
+    assert_equal(-5.0, L.number('-5'))
+    assert_equal(-5.0, L.number(' ฿(5.00) '))
+    assert_equal 1200.0, L.number('1.2e3')
   end
 
   def test_parse_strips_bom

@@ -36,9 +36,11 @@ module SkpCm
         { 'items' => items, 'categories' => items.values.map { |v| v['category'] }.uniq }
       end
 
-      # " ฿1,200.00 " => 1200.0; "฿-", blank or text => 0.0
+      # " ฿1,200.00 " => 1200.0, "(5.00)" (accounting) => -5.0; "฿-", blank or text => 0.0
       def number(text)
-        Float(text.to_s.gsub(/[^0-9.]/, ''), exception: false) || 0.0
+        t = text.to_s.delete('฿,').strip
+        t = "-#{t[1..-2]}" if t.start_with?('(') && t.end_with?(')')
+        Float(t, exception: false) || 0.0
       end
 
       # "VC-4203#2" => "VC-4203" (same rule as BoQ Counter). Editing several DC instances at once renames
