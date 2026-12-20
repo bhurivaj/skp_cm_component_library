@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.0] - 2026-12-20
 
 ### Added
 - น้ำหนัก (`นน.`) และค่าเช่า (`เช่า/วัน`) จาก Code List ขึ้นไปกับ `index.json` (`rates` ของทุก code ใน CSV) ทุกครั้งที่ Publish — ค่าว่าง / `฿-` เป็น 0
