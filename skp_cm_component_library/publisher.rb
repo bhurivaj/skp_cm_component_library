@@ -44,8 +44,12 @@ module SkpCm
                      'version' => codes.include?(code) ? version : old[code]['version'] }
         end
         old.each_value { |i| items << i unless code_list['items'].key?(i['code']) }
+        # rates cover every CSV code (BoQ Counter prices parts whose .skp was never published too)
+        rates = code_list['items'].to_h do |code, item|
+          [code, { 'weight' => item.fetch('weight', 0.0), 'rent_day' => item.fetch('rent_day', 0.0) }]
+        end
         { 'schema' => 2, 'published_at' => published_at,
-          'categories' => items.map { |i| i['category'] }.uniq, 'items' => items }
+          'categories' => items.map { |i| i['category'] }.uniq, 'items' => items, 'rates' => rates }
       end
 
       STRUCTURE_SET = 'CM Structure Set.skp'

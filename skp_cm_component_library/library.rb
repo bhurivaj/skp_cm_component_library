@@ -16,6 +16,14 @@ module SkpCm
       class << self
         attr_accessor :index
 
+        # For BoQ Counter: { code => { 'weight' => kg, 'rent_day' => baht } } from the (cached) index; {} without rates
+        def rates
+          rates_from(index || cached_index)
+        end
+        def rates_from(data)
+          data.is_a?(Hash) && data['rates'].is_a?(Hash) ? data['rates'] : {}
+        end
+
         def cache_root
           base = ENV['LOCALAPPDATA'] || File.expand_path('~/Library/Application Support')
           File.join(base, 'SKP CM', 'component_library')

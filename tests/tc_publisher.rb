@@ -66,6 +66,15 @@ class TestPublisher < Minitest::Test
     assert_equal 2, i['items'].size
   end
 
+  def test_index_has_rates_for_every_csv_code
+    list = { 'items' => LIST['items'].merge('VC-4203' => LIST['items']['VC-4203'].merge('weight' => 2.0, 'rent_day' => 3.3)),
+             'categories' => LIST['categories'] }
+    i = P.index(list, %w[BM-4206], 'v', 't')
+    assert_equal %w[VC-4203 BM-4206 PLY-1], i['rates'].keys
+    assert_equal({ 'weight' => 2.0, 'rent_day' => 3.3 }, i['rates']['VC-4203'])
+    assert_equal({ 'weight' => 0.0, 'rent_day' => 0.0 }, i['rates']['PLY-1'])
+  end
+
   def test_index_merges_previous_versions
     previous = { 'schema' => 2, 'items' => [
       { 'code' => 'VC-4203', 'name' => 'เสาเก่า', 'category' => 'col', 'file' => 'VC-4203', 'version' => 'old1' },

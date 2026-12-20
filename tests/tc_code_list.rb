@@ -11,9 +11,30 @@ class TestCodeList < Minitest::Test
 
   def test_parse_finds_header_row_and_reads_rows
     r = L.parse(CSV_TEXT.b)
-    assert_equal({ 'name' => 'เสา Ø1-1/4" 0.3 m', 'category' => 'col' }, r['items']['VC-4203'])
+    assert_equal({ 'name' => 'เสา Ø1-1/4" 0.3 m', 'category' => 'col', 'weight' => 0.0, 'rent_day' => 0.0 },
+                 r['items']['VC-4203'])
     assert_equal %w[VC-4203 BM-4206], r['items'].keys
     assert_equal %w[col Beam], r['categories']
+  end
+
+  # lines copied from the real Material Code.csv (2026-12-18)
+  REAL = "No.,Categories,Code,List,นน.,ราคาขายก่อน VAT,ราคาขายหลัง VAT,ค้ำประกัน,เช่า/วัน\n" \
+         "2,col,VC-4203,เสา 0.3 m,1.20, ฿126.00 , ฿134.82 , ฿101.00 , ฿2.40 \n" \
+         "1,col,VC-48BSE,เสาฐาน,1.20, ฿-   , ฿-   , ฿-   , ฿-   \n" \
+         "3,col,X-1,ว่าง,,,,,\n"
+
+  def test_parse_reads_weight_and_rent_day
+    items = L.parse(REAL.b)['items']
+    assert_equal({ 'name' => 'เสา 0.3 m', 'category' => 'col', 'weight' => 1.2, 'rent_day' => 2.4 }, items['VC-4203'])
+    assert_equal [1.2, 0.0], items['VC-48BSE'].values_at('weight', 'rent_day')
+    assert_equal [0.0, 0.0], items['X-1'].values_at('weight', 'rent_day')
+  end
+
+  def test_number
+    assert_equal 1200.0, L.number(' ฿1,200.00 ')
+    assert_equal 0.0, L.number(' ฿-   ')
+    assert_equal 0.0, L.number(nil)
+    assert_equal 0.0, L.number('abc')
   end
 
   def test_parse_strips_bom

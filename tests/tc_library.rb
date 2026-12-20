@@ -8,6 +8,13 @@ require_relative '../skp_cm_component_library/library'
 
 class TestLibrary < Minitest::Test
   L = SkpCm::ComponentLibrary::Library
+
+  def test_rates_from
+    rates = { 'A' => { 'weight' => 1.0, 'rent_day' => 2.0 } }
+    assert_equal rates, L.rates_from('items' => [], 'rates' => rates)
+    assert_equal({}, L.rates_from('items' => []))
+    assert_equal({}, L.rates_from(nil))
+  end
   INDEX = { 'schema' => 2, 'published_at' => 'x', 'categories' => ['col'],
             'items' => [{ 'code' => 'VC-4203', 'name' => 'เสา', 'category' => 'col', 'file' => 'VC-4203',
                           'version' => '20261101-105100' }] }.freeze

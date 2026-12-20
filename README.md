@@ -24,6 +24,9 @@ Extensions › SKP CM Component Library › **Component Library** (หรือ�
    - **Publish ตัวที่เลือก** (เมนู หรือคลิกขวา) — เลือก component ที่แก้ ส่งเฉพาะตัวนั้น *(ใช้ปกติ)*
    - **Publish ทั้งหมด…** — ส่งใหม่ทั้งชุด ทุกตัวจะขึ้นป้าย "อัปเดต" ในเครื่องของทีม *(ใช้เมื่อเพิ่ม/ลบหลายตัว)*
 3. รอ upload (ดูความคืบหน้าที่ status bar ด้านล่าง) → อ่านสรุป โดยเฉพาะ "Code ใน CSV ที่ไม่มี component"
+
+น้ำหนัก (`นน.`) และค่าเช่า (`เช่า/วัน`) ของทุก code ใน CSV ขึ้นไปกับ `index.json` ทุกครั้งที่ Publish (BoQ Counter ใช้คิด BOQ)
+— ราคาเปลี่ยน: แก้ xlsx → save CSV → Publish ตัวไหนก็ได้ 1 ครั้ง (ค่าเหล่านี้เปิดดูได้สาธารณะเหมือน `index.json`)
 4. ลบโฟลเดอร์ `library/<version>` เก่าที่ไม่มีใครใช้ใน Azure Portal เป็นครั้งคราว (ดู `version` ที่ยังใช้ใน `library/index.json`)
 
 ## Dev

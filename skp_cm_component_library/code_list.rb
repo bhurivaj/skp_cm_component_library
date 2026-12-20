@@ -12,7 +12,8 @@ module SkpCm
 
       module_function
 
-      # => { 'items' => { code => { 'name', 'category' } }, 'categories' => [in CSV order] }
+      # => { 'items' => { code => { 'name', 'category', 'weight', 'rent_day' } }, 'categories' => [in CSV order] }
+      # weight = นน. (kg/piece), rent_day = เช่า/วัน (baht/piece/day); missing column or value → 0
       def parse(bytes)
         text = bytes.dup.force_encoding('UTF-8')
         raise Error, 'อ่านไฟล์ไม่ได้ — ให้ Save As เป็น "CSV UTF-8"' unless text.valid_encoding?
@@ -23,14 +24,21 @@ module SkpCm
 
         header = rows[header_at].map { |c| c.to_s.strip }
         code_i, cat_i, name_i = header.index('Code'), header.index('Categories'), header.index('List')
+        weight_i, rent_i = header.index('นน.'), header.index('เช่า/วัน')
         items = {}
         rows[(header_at + 1)..-1].each do |r|
           code = r[code_i].to_s.strip
           next if code.empty?
 
-          items[code] = { 'name' => (name_i ? r[name_i].to_s.strip : ''), 'category' => r[cat_i].to_s.strip }
+          items[code] = { 'name' => (name_i ? r[name_i].to_s.strip : ''), 'category' => r[cat_i].to_s.strip,
+                          'weight' => number(weight_i && r[weight_i]), 'rent_day' => number(rent_i && r[rent_i]) }
         end
         { 'items' => items, 'categories' => items.values.map { |v| v['category'] }.uniq }
+      end
+
+      # " ฿1,200.00 " => 1200.0; "฿-", blank or text => 0.0
+      def number(text)
+        Float(text.to_s.gsub(/[^0-9.]/, ''), exception: false) || 0.0
       end
 
       # "VC-4203#2" => "VC-4203" (same rule as BoQ Counter). Editing several DC instances at once renames
